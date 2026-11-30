@@ -61,3 +61,7 @@ PRESENTATION_GUIDE.md
 docs/PRESENTATION_CHECKLIST.md
 docs/LINKEDIN_STRATEGY.md
 docs/GITHUB_POLISH.md
+
+# Modern web guidance skill install
+/.agents/skills/modern-web-guidance/
+/skills-lock.json
