@@ -1,7 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { ReactiveFormsModule } from '@angular/forms';
+import { By } from '@angular/platform-browser';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
+import { MatFormField } from '@angular/material/form-field';
 import { MealFormComponent } from './meal-form.component';
 import { SharedDataService } from '../../../core/services/shared-data.service';
 
@@ -117,19 +119,33 @@ describe('MealFormComponent', () => {
     expect(fixture.nativeElement.querySelector('button[type="submit"]')).toBeTruthy();
   });
 
+  it('should display only one asterisk for each required field', () => {
+    const requiredFields = fixture.debugElement
+      .queryAll(By.directive(MatFormField))
+      .filter((field) => field.nativeElement.querySelector('[required]'));
+    const asteriskCounts = requiredFields.map((field) => {
+      const label = field.nativeElement.querySelector('mat-label');
+      const manualMarkerCount = label?.textContent?.match(/\*/g)?.length ?? 0;
+      const materialMarkerCount = Number(!field.injector.get(MatFormField).hideRequiredMarker);
+
+      return manualMarkerCount + materialMarkerCount;
+    });
+
+    expect(asteriskCounts).toEqual([1, 1, 1]);
+  });
+
   it('should not submit if form is invalid (i.e. required fields are empty)', () => {
     const submitButton = fixture.nativeElement.querySelector('button[type="submit"]');
-    expect(submitButton.disabled).toBeTrue();
+    expect(submitButton.disabled).toBeFalse();
 
-    // Try to submit the form
-    component.onSubmit();
+    // Try to submit the form so the validation feedback can be shown
+    submitButton.click();
+    fixture.detectChanges();
 
     // Expect the form to not navigate since it is invalid
     expect(router.navigate).not.toHaveBeenCalled();
-
-    // Check that the submit button is still disabled
-    fixture.detectChanges();
-    expect(submitButton.disabled).toBeTrue();
+    expect(component.mealForm.touched).toBeTrue();
+    expect(fixture.nativeElement.querySelector('.submit-error')).toBeTruthy();
   });
 
   it('should submit if form is valid', () => {

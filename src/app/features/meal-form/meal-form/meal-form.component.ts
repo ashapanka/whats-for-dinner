@@ -155,27 +155,11 @@ export class MealFormComponent {
       }
     } else {
       // Mark all fields as touched to show validation errors
-      this.markFormGroupTouched(this.mealForm);
+      this.mealForm.markAllAsTouched();
 
       // Focus first invalid field
       this.focusFirstInvalidField();
     }
-  }
-
-  /**
-   * Recursively marks all fields in a form group as touched.
-   *
-   * @param formGroup The form group to mark as touched.
-   */
-  private markFormGroupTouched(formGroup: FormGroup): void {
-    Object.keys(formGroup.controls).forEach((field) => {
-      const control = formGroup.get(field);
-      control?.markAsTouched({ onlySelf: true });
-
-      if (control instanceof FormGroup) {
-        this.markFormGroupTouched(control);
-      }
-    });
   }
 
   /**
